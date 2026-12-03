@@ -28,6 +28,7 @@ class RideOrder {
     this.rating,
     this.review,
     this.declinedBy = const [],
+    this.legProgress = 0,
   });
 
   final String id;
@@ -57,6 +58,10 @@ class RideOrder {
   /// Driver yang menolak/melepas pesanan ini (tidak ditawarkan lagi).
   final List<String> declinedBy;
 
+  /// Progres tahap perjalanan saat ini (0..1), ditulis oleh perangkat driver
+  /// dan dibaca penumpang untuk menggerakkan titik driver di peta.
+  final double legProgress;
+
   /// Tarif akhir setelah diskon.
   int get fare => grossFare - discount;
 
@@ -76,6 +81,7 @@ class RideOrder {
     int? rating,
     String? review,
     List<String>? declinedBy,
+    double? legProgress,
     bool clearDriver = false,
   }) {
     return RideOrder(
@@ -102,6 +108,7 @@ class RideOrder {
       rating: rating ?? this.rating,
       review: review ?? this.review,
       declinedBy: declinedBy ?? this.declinedBy,
+      legProgress: legProgress ?? this.legProgress,
     );
   }
 
@@ -129,6 +136,7 @@ class RideOrder {
         'rating': rating,
         'review': review,
         'declinedBy': declinedBy,
+        'legProgress': legProgress,
       };
 
   factory RideOrder.fromMap(Map<dynamic, dynamic> map) {
@@ -164,6 +172,7 @@ class RideOrder {
       review: map['review'] as String?,
       declinedBy: (map['declinedBy'] as List?)?.whereType<String>().toList() ??
           const [],
+      legProgress: ((map['legProgress'] as num?) ?? 0).toDouble(),
     );
   }
 }

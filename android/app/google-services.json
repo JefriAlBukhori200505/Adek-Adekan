@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "344781242580",
+    "project_id": "mojek-e0e7f",
+    "storage_bucket": "mojek-e0e7f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:344781242580:android:1229e39af8737de1d47b41",
+        "android_client_info": {
+          "package_name": "com.mojek.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "344781242580-m89b9t1ruru00jjufe8lgskihis5gvdc.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBW88kp2I34AmI2zTJ656OI8lp3IXQMQys"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "344781242580-m89b9t1ruru00jjufe8lgskihis5gvdc.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

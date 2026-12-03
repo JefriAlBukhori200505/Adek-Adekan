@@ -1,3 +1,4 @@
+
 name: mojek_frontend
 description: "MOJEK - aplikasi ojek online untuk mahasiswa (prototipe)."
 publish_to: 'none'
@@ -12,20 +13,71 @@ dependencies:
     sdk: flutter
 
   cupertino_icons: ^1.0.8
-  hive_ce_flutter: ^2.3.4
-
-  # Peta (OpenStreetMap, tanpa API key) dan lokasi.
+  # Peta OpenStreetMap dan lokasi
   flutter_map: ^7.0.2
   latlong2: ^0.9.1
   geolocator: ^13.0.2
 
-  # Hash kata sandi (mode demo lokal).
+  # Pencarian alamat dan rute jalan
+  http: ^1.2.2
+
+  # Hash kata sandi
   crypto: ^3.0.6
+  firebase_core: ^5.2.0
+  firebase_auth: ^7.1.0
+  provider: ^6.1.5+1
+  cloud_firestore: ^7.2.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+
   flutter_lints: ^6.0.0
+
+  # Generator ikon aplikasi
+  flutter_launcher_icons: ^0.14.4
+
+  # Generator splash screen
+  flutter_native_splash: ^2.4.6
+  fake_cloud_firestore: ^4.5.0
 
 flutter:
   uses-material-design: true
+
+  # Lokasi gambar aplikasi
+  assets:
+    - assets/icon/
+    - assets/splash/
+
+# ==========================================
+# KONFIGURASI ICON APLIKASI MOJEK
+# ==========================================
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+
+  image_path: "assets/icon/mojek_icon.png"
+
+  adaptive_icon_background: "#1B8A52"
+  adaptive_icon_foreground: "assets/icon/mojek_icon_foreground.png"
+
+  remove_alpha_ios: true
+
+  web:
+    generate: true
+    image_path: "assets/icon/mojek_icon.png"
+    background_color: "#0B0F0D"
+    theme_color: "#16804A"
+
+# ==========================================
+# KONFIGURASI SPLASH SCREEN MOJEK
+# ==========================================
+
+flutter_native_splash:
+  color: "#0B0F0D"
+  image: assets/splash/mojek_splash.png
+
+  android_12:
+    color: "#0B0F0D"
+    image: assets/splash/mojek_splash.png

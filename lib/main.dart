@@ -1,32 +1,26 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 
 import 'models/enums.dart';
 import 'screens/driver/driver_shell.dart';
 import 'screens/landing_screen.dart';
 import 'screens/passenger/passenger_shell.dart';
 import 'services/auth_service.dart';
-import 'services/chat_service.dart';
-import 'services/notification_service.dart';
-import 'services/profile_service.dart';
-import 'services/ride_order_service.dart';
 import 'services/trip_simulator.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Hive.initFlutter();
-
-  // Urutan penting: profil harus siap sebelum autentikasi.
-  await ProfileService.instance.initialize();
-  await AuthService.instance.initialize();
-  await NotificationService.instance.initialize();
-  await ChatService.instance.initialize();
-  await RideOrderService.instance.initialize();
+  // Di Android, konfigurasi dibaca dari android/app/google-services.json
+  // (sesuai langkah modul), jadi tidak perlu firebase_options.dart.
+  await Firebase.initializeApp();
 
   // Simulator didaftarkan sebelum layar mana pun mendengarkan pesanan.
   TripSimulator.instance.attach();
+
+  // Memulihkan sesi login (bila ada) sebelum layar pertama tampil.
+  await AuthService.instance.initialize();
 
   runApp(const MojekApp());
 }
@@ -55,14 +49,28 @@ class AuthGate extends StatelessWidget {
     return ListenableBuilder(
       listenable: AuthService.instance,
       builder: (context, _) {
-        final profile = AuthService.instance.currentProfile;
+        final auth = AuthService.instance;
 
+        if (auth.isLoading) return const _LoadingScreen();
+
+        final profile = auth.currentProfile;
         if (profile == null) return const LandingScreen();
 
         return profile.role == UserRole.driver
             ? DriverShell(key: ValueKey(profile.id))
             : PassengerShell(key: ValueKey(profile.id));
       },
+    );
+  }
+}
+
+class _LoadingScreen extends StatelessWidget {
+  const _LoadingScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      body: Center(child: CircularProgressIndicator()),
     );
   }
 }
