@@ -1,4 +1,6 @@
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'models/enums.dart';
@@ -16,6 +18,8 @@ Future<void> main() async {
   // (sesuai langkah modul), jadi tidak perlu firebase_options.dart.
   await Firebase.initializeApp();
 
+  await _activateAppCheck();
+
   // Simulator didaftarkan sebelum layar mana pun mendengarkan pesanan.
   TripSimulator.instance.attach();
 
@@ -23,6 +27,23 @@ Future<void> main() async {
   await AuthService.instance.initialize();
 
   runApp(const MojekApp());
+}
+
+/// App Check dibutuhkan oleh Firebase AI Logic (chatbot).
+///
+/// - Mode debug: memakai penyedia debug. Token debug dicetak di log saat
+///   pertama kali jalan, lalu harus didaftarkan di Firebase Console.
+/// - Mode rilis: memakai Play Integrity (butuh aplikasi dari Google Play).
+Future<void> _activateAppCheck() async {
+  try {
+    await FirebaseAppCheck.instance.activate(
+      providerAndroid: kDebugMode
+          ? const AndroidDebugProvider()
+          : const AndroidPlayIntegrityProvider(),
+    );
+  } catch (error) {
+    debugPrint('App Check gagal diaktifkan: $error');
+  }
 }
 
 class MojekApp extends StatelessWidget {
