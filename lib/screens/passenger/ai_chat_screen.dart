@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../services/assistant_service.dart';
+import '../../services/gemini_assistant_service.dart';
 import '../../theme/app_theme.dart';
 
 class _Bubble {
@@ -10,15 +11,14 @@ class _Bubble {
   final bool isUser;
 }
 
-/// Asisten MOJEK. Saat ini berbasis aturan (lihat [RuleBasedAssistant]);
-/// ganti [AssistantService] untuk menyambungkan AI sungguhan lewat server.
+/// Asisten MOJEK. Secara bawaan memakai Gemini lewat Firebase AI Logic
+/// ([GeminiAssistantService]) dan kembali ke jawaban kata kunci bila AI gagal.
+/// Setiap kali layar dibuka, percakapan dimulai dari awal.
 class AiChatScreen extends StatefulWidget {
-  const AiChatScreen({
-    super.key,
-    this.assistant = const RuleBasedAssistant(),
-  });
+  const AiChatScreen({super.key, this.assistant});
 
-  final AssistantService assistant;
+  /// Mengganti asisten (mis. untuk pengujian). Null = Gemini.
+  final AssistantService? assistant;
 
   @override
   State<AiChatScreen> createState() => _AiChatScreenState();
@@ -26,18 +26,24 @@ class AiChatScreen extends StatefulWidget {
 
 class _AiChatScreenState extends State<AiChatScreen> {
   static const List<String> _suggestions = [
-    'Berapa tarifnya?',
-    'Cara membatalkan pesanan',
-    'Apa itu diskon mahasiswa?',
-    'Keselamatan di perjalanan',
+    'Berapa tarif ke kampus?',
+    'Kenapa pesananku belum diterima?',
+    'Bagaimana cara membatalkan pesanan?',
+    'Tips aman naik ojek malam hari',
   ];
 
   final TextEditingController _controller = TextEditingController();
   final ScrollController _scroll = ScrollController();
 
+  late final AssistantService _assistant =
+      widget.assistant ?? GeminiAssistantService();
+
   final List<_Bubble> _messages = [
-    const _Bubble('Halo! Aku asisten MOJEK. Ada yang bisa kubantu?',
-        isUser: false),
+    const _Bubble(
+      'Halo! Aku asisten MOJEK. Tanyakan soal tarif, pesananmu, pembayaran, '
+      'atau hal lain yang kamu penasaran.',
+      isUser: false,
+    ),
   ];
 
   bool _thinking = false;
@@ -71,7 +77,13 @@ class _AiChatScreenState extends State<AiChatScreen> {
     });
     _scrollToEnd();
 
-    final reply = await widget.assistant.reply(text);
+    String reply;
+    try {
+      reply = await _assistant.reply(text);
+    } catch (_) {
+      reply = 'Maaf, terjadi kesalahan. Coba lagi sebentar lagi.';
+    }
+
     if (!mounted) return;
 
     setState(() {
@@ -128,7 +140,10 @@ class _AiChatScreenState extends State<AiChatScreen> {
                             ? null
                             : Border.all(color: AppTheme.borderColor),
                       ),
-                      child: Text(message.text, style: const TextStyle(height: 1.4)),
+                      child: Text(
+                        message.text,
+                        style: const TextStyle(height: 1.4),
+                      ),
                     ),
                   );
                 },
@@ -151,6 +166,18 @@ class _AiChatScreenState extends State<AiChatScreen> {
                 ],
               ),
             ),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 6, 16, 4),
+              child: Text(
+                'Dijawab oleh AI dan bisa keliru. Untuk tarif dan status '
+                'pesanan, pastikan di aplikasi.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 10,
+                  color: AppTheme.secondaryTextColor,
+                ),
+              ),
+            ),
             Container(
               padding: const EdgeInsets.all(12),
               decoration: const BoxDecoration(
@@ -164,13 +191,15 @@ class _AiChatScreenState extends State<AiChatScreen> {
                       controller: _controller,
                       textInputAction: TextInputAction.send,
                       onSubmitted: _send,
-                      decoration: const InputDecoration(hintText: 'Tulis pesan...'),
+                      decoration: const InputDecoration(
+                        hintText: 'Tulis pesan...',
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
                   IconButton.filled(
                     tooltip: 'Kirim',
-                    onPressed: () => _send(_controller.text),
+                    onPressed: _thinking ? null : () => _send(_controller.text),
                     icon: const Icon(Icons.send_rounded),
                   ),
                 ],
